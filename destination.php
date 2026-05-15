@@ -5,25 +5,13 @@ if (!isset($_SESSION["user"])) {
     exit;
 }
 $current_page = 'destination';
-
 // Database connection
 $conn = new mysqli("localhost","root","","tripops_db");
 if($conn->connect_error){
     die("Connection failed: ".$conn->connect_error);
 }
-
 // Fetch destinations
 $destinations = [];
-// Fetch 3 random trending destinations
-$trending = [];
-$trendSql = "SELECT * FROM destinations ORDER BY RAND() LIMIT 3";
-$trendResult = $conn->query($trendSql);
-
-if ($trendResult->num_rows > 0) {
-    while ($row = $trendResult->fetch_assoc()) {
-        $trending[] = $row;
-    }
-}
 
 $sql = "SELECT * FROM destinations";
 $result = $conn->query($sql);
@@ -40,10 +28,8 @@ if($result->num_rows > 0){
     <link rel="stylesheet" href="destination.css">
     <link rel="stylesheet"href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
 </head>
 <body>
-
 <section class="hero destination-hero">
     <div class="bg bg1"></div>
     <div class="bg bg2"></div>
@@ -54,7 +40,8 @@ if($result->num_rows > 0){
         <div class="nav-menu">
             <a href="landing.php" class="<?= $current_page=='landing'?'active':'' ?>">HOME</a>
             <a href="destination.php" class="<?= $current_page=='destination'?'active':'' ?>">DESTINATION</a>
-            <a href="#">ABOUT US</a>
+            <a href="route-and-rest-main/booking-page.html">BOOKING</a>
+            <a href="aboutus.html">ABOUT US</a>
         </div>
         <div class="user-profile">
             <div class="profile-circle">
@@ -68,7 +55,6 @@ if($result->num_rows > 0){
             </div>
         </div>
     </div>
-
     <div class="hero-content">
         <h1>Find Your Perfect Destination</h1>
         <p>Search for attractions, and experiences</p>
@@ -86,15 +72,12 @@ if($result->num_rows > 0){
         </div>
     </div>
 </section>
-
 <!-- ================= EXPLORE BY DESTINATION ================= -->
 <section class="explore-destinations">
     <h2>Explore by Destination</h2>
     <p class="section-subtitle">
         Swipe or scroll to explore popular destinations
     </p>
-
-
     <div class="scroll-wrapper">
         <button class="scroll-btn left" onclick="scrollDestinations(-1)">&#10094;</button>
         <div class="destination-scroll" id="destinationScroll">
@@ -113,30 +96,6 @@ if($result->num_rows > 0){
         <button class="scroll-btn right" onclick="scrollDestinations(1)">&#10095;</button>
     </div>
 </section>
-<!-- ================= TRENDING NOW ================= -->
-<section class="trending-section">
-    <div class="trending-header">
-        <h2>Trending Now 🔥</h2>
-        <p>Destinations travellers are loving right now</p>
-    </div>
-
-    <div class="trending-grid">
-        <?php foreach ($trending as $place): ?>
-            <a href="destination_details.php?place=<?= urlencode($place['slug']) ?>"
-               class="trending-card">
-
-                <img src="<?= $place['image'] ?>" alt="<?= $place['name'] ?>">
-
-                <div class="trending-overlay">
-                    <span class="trending-badge">Trending</span>
-                    <h3><?= $place['name'] ?></h3>
-                    <p><?= $place['country'] ?> • <?= ucfirst($place['category']) ?></p>
-                </div>
-            </a>
-        <?php endforeach; ?>
-    </div>
-</section>
-
 <section class="map-section">
     <div class="map-header">
         <h2>Explore the World</h2>
@@ -147,21 +106,17 @@ if($result->num_rows > 0){
         <div id="map"></div>
     </div>
 </section>
-
-
 <script>
 // ================= CLIENT-SIDE SEARCH =================
 const input = document.getElementById("destinationInput");
 const box = document.getElementById("suggestionsBox");
 const searchBtn = document.getElementById("searchBtn");
-
 // Dynamic destinations from PHP
 const localDestinations = [
 <?php foreach($destinations as $dest){
     echo '"'.$dest['name'].', '.$dest['country'].'",';
 } ?>
 ];
-
 function showSuggestions(arr) {
     box.innerHTML = "";
     if (!arr.length) { box.style.display = "none"; return; }
@@ -177,7 +132,6 @@ function showSuggestions(arr) {
     });
     box.style.display = "block";
 }
-
 let debounceTimer;
 input.addEventListener("input", () => {
     clearTimeout(debounceTimer);
@@ -188,20 +142,17 @@ input.addEventListener("input", () => {
         showSuggestions(matches);
     }, 100);
 });
-
 searchBtn.addEventListener("click", () => {
     const place = input.value.trim();
     if (!place) { alert("Please enter a destination."); return; }
     const slug = place.split(',')[0].toLowerCase();
     window.location.href = `destination_details.php?place=${encodeURIComponent(slug)}`;
 });
-
 document.addEventListener("click", e => {
     if (!e.target.closest(".search-bar")) box.style.display = "none";
 });
-
 // ================= HERO SLIDESHOW =================
-const images = ['hallstatt.jpg','sydney.jpg','zurich.jpg','dest4.jpg','queen.jpg','dest5.jpg','sydney.jpg','dest1.jpg'];
+const images = ['destinations/hallstatt.jpg','destinations/sydney.jpg','destinations/zurich.jpg','slideshow/dest4.jpg','destinations/queen.jpg','slideshow/dest5.jpg','destinations/sydney.jpg',];
 let index = 0, showFirst = true;
 const bg1 = document.querySelector('.bg1');
 const bg2 = document.querySelector('.bg2');
@@ -237,7 +188,6 @@ const map = L.map('map').setView([20, 0], 2); // world view
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; OpenStreetMap contributors'
 }).addTo(map);
-
 mapDestinations.forEach(place => {
     fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(place.name + ', ' + place.country)}`)
         .then(res => res.json())
@@ -252,7 +202,6 @@ mapDestinations.forEach(place => {
     iconSize: [14, 14],
     iconAnchor: [7, 7]
 });
-
 L.marker([lat, lon], { icon: customIcon })
     .addTo(map)
     .bindPopup(`
@@ -266,8 +215,15 @@ L.marker([lat, lon], { icon: customIcon })
             }
         });
 });
-
 </script>
-
 </body>
 </html>
+<?php
+// Get the current filename
+$current_file = basename($_SERVER['PHP_SELF']);
+
+// Only show if the current page is NOT landing.php
+if ($current_file !== 'landing.php') {
+    include 'popup.php';
+}
+?>

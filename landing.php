@@ -1,17 +1,13 @@
 <?php
 session_start();
-
 /* ================= DATABASE SETUP ================= */
 $host = "localhost";
 $user = "root";
 $pass = "";
-
 $conn = new mysqli($host, $user, $pass);
 if ($conn->connect_error) die("DB Error");
-
 $conn->query("CREATE DATABASE IF NOT EXISTS tripops_db");
 $conn->select_db("tripops_db");
-
 $conn->query("
 CREATE TABLE IF NOT EXISTS users (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -21,7 +17,6 @@ CREATE TABLE IF NOT EXISTS users (
     profile_pic VARCHAR(255) DEFAULT ''
 )
 ");
-
 $conn->query("
 CREATE TABLE IF NOT EXISTS reviews (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -32,17 +27,13 @@ CREATE TABLE IF NOT EXISTS reviews (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 )
 ");
-
 $message = "";
-
 /* ================= AUTH HANDLERS ================= */
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-
     if (isset($_POST["signup"])) {
     $name = $_POST["name"];
     $email = $_POST["email"];
     $rawPassword = $_POST["password"];
-
     // ---------------- PASSWORD VALIDATION ----------------
     if(strlen($rawPassword) < 8) {
         $message = "Password must be at least 8 characters long.";
@@ -56,12 +47,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     } else {
         // Hash the password only if it passes validation
         $password = password_hash($rawPassword, PASSWORD_DEFAULT);
-
         $check = $conn->prepare("SELECT id FROM users WHERE email=?");
         $check->bind_param("s", $email);
         $check->execute();
         $res = $check->get_result();
-
         if ($res->num_rows > 0) {
             $message = "You already have an account. Please login instead.";
             $openSignupModal = true;
@@ -82,7 +71,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
     }
 }
-
     // ---------------- LOGIN ----------------
     if (isset($_POST["login"])) {
         $email = $_POST["email"];
@@ -108,7 +96,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $openLoginModal = true;
         }
     }
-
     // ---------------- LOGOUT ----------------
     if (isset($_POST["logout"])) {
         session_unset();
@@ -116,7 +103,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         header("Location: ".$_SERVER['PHP_SELF']);
         exit;
     }
-
     // ---------------- UPLOAD PROFILE PIC ----------------
     if (isset($_FILES["profile_image"]) && isset($_SESSION["user_id"])) {
         $file = $_FILES["profile_image"];
@@ -137,7 +123,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $stmt->execute();
         $_SESSION["profile_pic"] = $targetFile;
     }
-
     // ---------------- CHANGE PASSWORD ----------------
     if (isset($_POST["change_password"]) && isset($_SESSION["user_id"])) {
         $current = $_POST["current_password"];
@@ -166,7 +151,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $passwordError = true;
         }
     }
-
     // ---------------- POST REVIEW ----------------
     if(isset($_POST['submit_review']) && isset($_SESSION['user_id'])) {
         $rating = intval($_POST['rating']);
@@ -178,7 +162,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         header("Location: ".$_SERVER['PHP_SELF']."#reviews"); // refresh to show review
         exit;
     }
-
     // ---------------- DELETE REVIEW ----------------
     if(isset($_POST['delete_review']) && isset($_SESSION['user_id'])) {
         $review_id = intval($_POST['review_id']);
@@ -190,7 +173,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 }
 ?>
-
 <!DOCTYPE html>
 <html>
 <head>
@@ -198,7 +180,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <title>TripOps</title>
 </head>
 <body>
-
 <!-- ================= HERO ================= -->
 <section class="hero">
     <div class="header" style="display:flex; justify-content:space-between; align-items:center; padding:10px 20px;">
@@ -218,7 +199,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         ?>
                     </div>
                 </div>
-
                 <div class="profile-dropdown" id="profileDropdown">
                     <div class="dropdown-header">Hi, <span><?= htmlspecialchars($_SESSION["user"]) ?></span>!</div>
 
@@ -226,22 +206,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         <input type="file" name="profile_image" id="profileUpload" style="display:none;" onchange="uploadProfile(this)">
                         <a href="#" onclick="document.getElementById('profileUpload').click(); return false;">Change Profile Picture</a>
                     </form>
-
                     <a href="#" onclick="openPasswordModal()">Change Password</a>
-
                     <form method="POST" style="margin:0;">
                         <button name="logout">Logout</button>
                     </form>
                 </div>
-
             <?php else: ?>
                 <button class="login-btn">Login</button>
                 <button class="signup">Sign Up</button>
             <?php endif; ?>
-
         </div>
     </div>
-
     <div class="hero-content">
         <p>Plan smarter. Travel better.</p>
         <h1>Your Journey, Perfectly Organized</h1>
@@ -252,48 +227,41 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <?php endif; ?>
     </div>
 </section>
-
-
 <!-- ================= FEATURED BLOGS ================= -->
 <section class="featured-blogs">
     <h2>Travel Stories & Tips</h2>
     <p class="section-sub">Explore experiences shared by travelers and expert guides</p>
-
     <div class="blog-grid">
         <div class="blog-card">
-            <img src="blog1.jpg" alt="Top Destinations in India">
+            <img src="blog/blog1.jpg" alt="Top Destinations in India">
             <div class="blog-content">
                 <h4>Top 10 Destinations in India</h4>
                 <p>Discover the most breathtaking places across India to plan your next adventure.</p>
-                <a href="https://www.touropia.com/best-places-to-visit-in-india/" class="read-more">Read More</a>
+                <a href="Mehida-Tripops/top 10.html" class="read-more">Read More</a>
             </div>
         </div>
-
         <div class="blog-card">
-            <img src="blog2.jpg" alt="Best Beaches">
+            <img src="blog/blog2.jpg" alt="Best Beaches">
             <div class="blog-content">
                 <h4>16 Tips to Plan Your Trip</h4>
-                <p>Discover 16 essential tips to plan your trip like a pro—covering everything from budgeting and packing to choosing destinations and creating the perfect itinerary.</p>
-                <a href="https://www.nomadicmatt.com/travel-blogs/planning-a-trip/" class="read-more">Read More</a>
+                <p>Discover 10 essential tips to plan your trip like a pro—covering everything from budgeting and packing to choosing destinations and creating the perfect itinerary.</p>
+               <a href="Mehida-Tripops/how to travel for a trip.html" class="read-more">Read More</a>
             </div>
         </div>
-
         <div class="blog-card">
-            <img src="blog3.jpg" alt="Adventurous Trips">
+            <img src="blog/blog3.jpg" alt="Adventurous Trips">
             <div class="blog-content">
                 <h4>Adventurous Trips for Thrill Seekers</h4>
                 <p>Get your adrenaline pumping with these exciting adventure destinations.</p>
-                <a href="https://www.thebrokebackpacker.com/best-places-for-adventure-travel/" class="read-more">Read More</a>
+                <a href="Mehida-Tripops/world.html" class="read-more">Read More</a>
             </div>
         </div>
     </div>
 </section>
-
 <!-- ================= FAQ ACCORDION ================= -->
 <section class="faq-section">
     <h2>Frequently Asked Questions</h2>
     <p class="section-sub">Answers to common queries about using TripOps</p>
-
     <div class="faq-accordion">
         <div class="faq-item">
             <button class="faq-question">How do I plan a trip with TripOps?</button>
@@ -301,14 +269,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 <p>Simply select your destination, dates, and preferences. TripOps will guide you step by step.</p>
             </div>
         </div>
-
         <div class="faq-item">
             <button class="faq-question">Is TripOps free to use?</button>
             <div class="faq-answer">
                 <p>Yes! All of our features are free.</p>
             </div>
         </div>
-
         <div class="faq-item">
             <button class="faq-question">Can I collaborate with friends?</button>
             <div class="faq-answer">
@@ -317,12 +283,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         </div>
     </div>
 </section>
-
 <!-- ================= WHY CHOOSE ================= -->
 <section class="why-tripops">
     <h2>Why Choose TripOps?</h2>
     <p class="section-sub">One platform. Every travel need.</p>
-
     <div class="cards">
         <div class="card"><div class="card-icon">🌍</div><h4>Destination Insights</h4><p>Weather, culture & food.</p></div>
         <div class="card"><div class="card-icon">🧳</div><h4>Smart Packing</h4><p>Climate-based suggestions.</p></div>
@@ -334,12 +298,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <div class="card"><div class="card-icon">📄</div><h4>Download Plans</h4><p>PDF itineraries.</p></div>
     </div>
 </section>
-
 <!-- ================= REVIEWS ================= -->
 <section class="reviews" id="reviews">
     <h2>Traveler Reviews</h2>
     <p class="section-sub">Rated by real users who planned smarter with TripOps</p>
-
     <div class="review-grid">
         <?php
         $res = $conn->query("
@@ -379,7 +341,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <?php endwhile; ?>
     </div>
 </section>
-
 <!-- ================= ADD REVIEW ================= -->
 <?php if (isset($_SESSION["user"])): ?>
 <section class="add-review">
@@ -399,7 +360,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     </form>
 </section>
 <?php endif; ?>
-
 <!-- ================= FOOTER ================= -->
 <footer class="footer">
     <div class="footer-grid">
@@ -409,7 +369,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <div><h4>Follow Us</h4><p>Instagram<br>Twitter</p></div>
     </div>
 </footer>
-
 <!-- ================= MODALS ================= -->
 <!-- LOGIN MODAL -->
 <div class="modal" id="loginModal">
@@ -425,7 +384,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <p class="switch">Don't have an account? <a onclick="switchModal('signupModal','loginModal')">Sign Up</a></p>
     </div>
 </div>
-
 <!-- SIGNUP MODAL -->
 <div class="modal" id="signupModal">
     <div class="modal-content">
@@ -441,7 +399,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <p class="switch">Already have an account? <a onclick="switchModal('loginModal','signupModal')">Login</a></p>
     </div>
 </div>
-
 <!-- CHANGE PASSWORD MODAL -->
 <div class="modal" id="changePasswordModal">
     <div class="modal-content">
@@ -455,7 +412,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <p class="modal-message" id="changePasswordMessage" style="color:green;"><?= isset($message) && isset($_POST["change_password"]) ? htmlspecialchars($message) : '' ?></p>
     </div>
 </div>
-
 <!-- ================= JS ================= -->
 <script>
 // Slider
@@ -469,7 +425,6 @@ function slide(dir){
     index = Math.max(0, Math.min(index, max));
     slider.style.transform = `translateX(${-index * cardWidth}px)`;
 }
-
 // Modal handlers
 function closeModal(id){
     document.getElementById(id).style.display='none';
@@ -477,15 +432,12 @@ function closeModal(id){
     if(id==='loginModal') document.getElementById('loginMessage').innerHTML='';
     if(id==='signupModal') document.getElementById('signupMessage').innerHTML='';
 }
-
 function switchModal(show,hide){
     closeModal(hide);
     document.getElementById(show).style.display='flex';
 }
-
 document.querySelectorAll('.login-btn').forEach(btn=>{ btn.onclick=()=>document.getElementById('loginModal').style.display='flex'; });
 document.querySelector('.signup')?.addEventListener('click',()=>{ document.getElementById('signupModal').style.display='flex'; });
-
 // Profile dropdown
 function toggleDropdown(){
     document.getElementById("profileDropdown").classList.toggle('show');
@@ -500,7 +452,6 @@ function openPasswordModal(){
     document.getElementById("profileDropdown").classList.remove('show');
     document.getElementById("changePasswordModal").style.display='flex';
 }
-
 // Profile pic upload
 function uploadProfile(input){
     const file = input.files[0];
@@ -526,21 +477,18 @@ function uploadProfile(input){
         });
     }
 }
-
 // FAQ accordion
 document.querySelectorAll('.faq-question').forEach(item=>{
     item.addEventListener('click',()=>{
         item.parentElement.classList.toggle('active');
     });
 });
-
 // Open modals on server-side flags
 document.addEventListener("DOMContentLoaded", function () {
     <?php if(isset($openLoginModal)): ?> document.getElementById('loginModal').style.display='flex'; <?php endif; ?>
     <?php if(isset($openSignupModal)): ?> document.getElementById('signupModal').style.display='flex'; <?php endif; ?>
     <?php if(isset($passwordSuccess) || isset($passwordError)): ?> document.getElementById('changePasswordModal').style.display='flex'; <?php endif; ?>
 });
-
 // Smooth scroll if URL has #reviews
 document.addEventListener("DOMContentLoaded", () => {
     if(window.location.hash === "#reviews") {
@@ -550,7 +498,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 });
-
 // Auto-close password modal on success
 <?php if(isset($passwordSuccess)): ?>
 setTimeout(()=>{
@@ -560,6 +507,5 @@ setTimeout(()=>{
 },2000);
 <?php endif; ?>
 </script>
-
 </body>
 </html>
